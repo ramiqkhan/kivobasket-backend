@@ -1,0 +1,15 @@
+module.exports = {
+  AdminUser: require('./AdminUser'),
+  Bundle: require('./Bundle'),
+  Category: require('./Category'),
+  City: require('./City'),
+  ContactMessage: require('./ContactMessage'),
+  DeliveryArea: require('./DeliveryArea'),
+  Order: require('./Order'),
+  Payment: require('./Payment'),
+  Product: require('./Product'),
+  PromoCode: require('./PromoCode'),
+  Setting: require('./Setting'),
+  StockMovement: require('./StockMovement'),
+  Variant: require('./Variant'),
+};
