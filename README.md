@@ -45,9 +45,9 @@ Errors are `{ message, code, details? }` with a 4xx/5xx status. Money is whole r
 |---|---|
 | Auth | `POST /login` → `{ token, user }` · `GET /me` · `PATCH /me/password` |
 | Overview | `GET /stats?from=YYYY-MM-DD&to=YYYY-MM-DD` (Pakistan days) |
-| Orders | `GET /orders?status=&area=&payment=&slot=&q=&page=` · `GET /orders/:id` (id or KVO number) · `PATCH /orders/:id/status` · `GET /orders/:id/packing-slip` |
+| Orders | `GET /orders?status=&area=&payment=&slot=&q=&page=` · `GET /orders/:id` (id or KVO number) · `PATCH /orders/:id/status` · `DELETE /orders/:id` · `GET /orders/:id/packing-slip` |
 | Payments | `PATCH /payments/:id` `{ status: verified \| rejected \| collected, note }` |
-| Products | `GET/POST /products` · `GET/PATCH/DELETE /products/:id` · `POST /products/:id/variants` |
+| Products | `GET/POST /products` · `GET/PATCH/DELETE /products/:id` (DELETE is permanent; hide with `is_active`) · `POST /products/:id/variants` |
 | Variants & stock | `GET /variants` · `PATCH/DELETE /variants/:id` · `PATCH /variants/:id/stock` · `POST /variants/bulk-price` · `GET /stock-movements` |
 | Categories & bundles | `GET/POST /categories`, `PATCH/DELETE /categories/:id` (`{ move: 'up' \| 'down' }` reorders) · `GET/POST /bundles`, `PATCH/DELETE /bundles/:id` |
 | Images | `POST /uploads` (multipart field `file`) → Cloudinary `{ url }` |
@@ -56,7 +56,7 @@ Errors are `{ message, code, details? }` with a 4xx/5xx status. Money is whole r
 | Messages | `GET /contact-messages?status=&topic=` · `PATCH /contact-messages/:id` |
 | Settings | `GET /settings` · `PATCH /settings` |
 
-DELETE only deactivates. There is one admin type with full access (reported to the dashboard as role `owner`).
+DELETE deactivates bundles and variants, but permanently removes categories (only when they have no products), products (with their variants and images) and orders (putting held stock back). There is one admin type with full access (reported to the dashboard as role `owner`).
 
 ## Order lifecycle
 

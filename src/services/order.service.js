@@ -157,6 +157,34 @@ async function onCancelled(order, admin) {
   if (order.promoCode && order.discount > 0) await promoService.release(order.promoCode);
 }
 
+/* ───────────────────────── Delete ───────────────────────── */
+
+/**
+ * DELETE /admin/orders/:id — removes the order and its payment for good.
+ * Stock the order still holds is put back first (not for delivered orders: those goods are gone),
+ * and contact messages that mention it keep their order number but lose the link.
+ */
+async function remove(id) {
+  const order = await findOrder(id);
+
+  if (order.status !== ORDER_STATUS.DELIVERED) {
+    const claimed = await Order.findOneAndUpdate({ _id: order._id, stockRestored: false }, { $set: { stockRestored: true } });
+    if (claimed) {
+      const needs = new Map(order.stockReserved.map((r) => [String(r.variant), r.qty]));
+      await stockService.release(needs, { orderId: null, orderNumber: `${order.orderNumber} deleted`, by: null });
+      if (order.promoCode && order.discount > 0) await promoService.release(order.promoCode);
+    }
+  }
+
+  const { ContactMessage } = require('../models');
+  await Promise.all([
+    Payment.deleteMany({ order: order._id }),
+    ContactMessage.updateMany({ order: order._id }, { $set: { order: null } }),
+  ]);
+  await Order.deleteOne({ _id: order._id });
+  return { id: String(order._id), order_number: order.orderNumber, deleted: true };
+}
+
 /* ───────────────────────── Packing slip ───────────────────────── */
 
 async function packingSlipHtml(id) {
@@ -177,4 +205,4 @@ async function packingSlipHtml(id) {
 </body></html>`;
 }
 
-module.exports = { list, get, findOrder, changeStatus, applyStatus, packingSlipHtml };
+module.exports = { list, get, findOrder, changeStatus, applyStatus, remove, packingSlipHtml };

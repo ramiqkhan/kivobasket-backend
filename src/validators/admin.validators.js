@@ -63,7 +63,7 @@ const updateProductSchema = z.object(productFields).partial();
 
 const variantFields = {
   label: text(100).min(1, 'Label is required.'),
-  sku: z.string().trim().toUpperCase().min(2, 'SKU is required.').max(60),
+  sku: z.string().trim().toUpperCase().min(1, 'SKU is required.').max(60, 'SKU must be 60 characters or fewer.'),
   price: wholeRupees('Price must be a whole number above zero.').refine((n) => n > 0, 'Price must be above zero.'),
   old_price: optionalRupees.optional(),
   is_active: z.boolean().optional(),

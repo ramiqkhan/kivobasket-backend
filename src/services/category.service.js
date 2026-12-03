@@ -67,4 +67,25 @@ async function deactivate(id) {
   return update(id, { is_active: false });
 }
 
-module.exports = { list, create, update, deactivate };
+/**
+ * DELETE /admin/categories/:id — removes the category for good, with its Cloudinary image.
+ * Refused while any product (live or hidden) still uses it, so no product is left without a category.
+ */
+async function remove(id) {
+  const category = await Category.findById(id);
+  if (!category) throw ApiError.notFound('Category not found.');
+
+  const products = await Product.countDocuments({ category: id });
+  if (products) {
+    throw ApiError.conflict(
+      `${category.name} still has ${products} ${products === 1 ? 'product' : 'products'}. Move ${products === 1 ? 'it' : 'them'} to another category or delete ${products === 1 ? 'it' : 'them'} first.`,
+      'CATEGORY_NOT_EMPTY'
+    );
+  }
+
+  await Category.deleteOne({ _id: id });
+  await uploadService.deleteRemoved([category.image], []);
+  return { id, name: category.name, deleted: true };
+}
+
+module.exports = { list, create, update, deactivate, remove };

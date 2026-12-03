@@ -13,7 +13,7 @@ const productSchema = new Schema(
   {
     _id: { type: String, trim: true, lowercase: true }, // slug, e.g. "meezan-canola-oil"
     name: { type: String, required: true, trim: true },
-    brand: { type: String, required: true, trim: true },
+    brand: { type: String, trim: true, default: '' },
     category: { type: String, ref: 'Category', required: true },
     description: { type: String, default: '' },
     origin: { type: String, default: '' },

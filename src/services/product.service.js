@@ -104,6 +104,29 @@ async function deactivate(id) {
   return update(id, { is_active: false });
 }
 
+/**
+ * DELETE /admin/products/:id — removes the product for good: its variants, their stock history
+ * and its Cloudinary images. Past orders keep their own copy of names and prices, and bundles
+ * that contained a deleted variant keep the item text but stop deducting stock for it.
+ * (To just hide a product from the store, use the Live toggle instead.)
+ */
+async function remove(id) {
+  const product = await Product.findById(id);
+  if (!product) throw ApiError.notFound('Product not found.');
+
+  const variantIds = await Variant.find({ product: id }).distinct('_id');
+  const { Bundle, StockMovement } = require('../models');
+  await Promise.all([
+    Bundle.updateMany({ 'items.variant': { $in: variantIds } }, { $set: { 'items.$[i].variant': null } }, { arrayFilters: [{ 'i.variant': { $in: variantIds } }] }),
+    StockMovement.deleteMany({ variant: { $in: variantIds } }),
+  ]);
+  await Variant.deleteMany({ product: id });
+  await Product.deleteOne({ _id: id });
+  await uploadService.deleteRemoved([product.image, ...product.gallery.map((g) => g.url)], []);
+
+  return { id, name: product.name, deleted: true, variants_deleted: variantIds.length };
+}
+
 /* ── Variants ───────────────────────────────────────── */
 
 /** GET /admin/variants — every variant with its product, for Stock and bundle pickers. */
@@ -185,6 +208,7 @@ module.exports = {
   create,
   update,
   deactivate,
+  remove,
   listVariants,
   createVariant,
   updateVariant,

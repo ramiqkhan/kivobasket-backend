@@ -31,6 +31,7 @@ router.get('/orders', validate({ query: v.listOrdersQuery }), orders.list);
 router.get('/orders/:id', validate({ params: slugParam }), orders.get); // id or order number
 router.get('/orders/:id/packing-slip', validate({ params: slugParam }), orders.packingSlip);
 router.patch('/orders/:id/status', validate({ params: idParam, body: v.orderStatusSchema }), orders.changeStatus);
+router.delete('/orders/:id', validate({ params: idParam }), orders.remove);
 router.patch('/payments/:id', validate({ params: idParam, body: v.paymentSchema }), orders.updatePayment);
 
 /* Products & variants */
@@ -38,7 +39,7 @@ router.get('/products', products.list);
 router.post('/products', validate({ body: v.createProductSchema }), products.create);
 router.get('/products/:id', validate({ params: slugParam }), products.get);
 router.patch('/products/:id', validate({ params: slugParam, body: v.updateProductSchema }), products.update);
-router.delete('/products/:id', validate({ params: slugParam }), products.remove);
+router.delete('/products/:id', validate({ params: slugParam }), products.remove); // permanent; hide with is_active
 router.post('/products/:id/variants', validate({ params: slugParam, body: v.createVariantSchema }), products.addVariant);
 
 router.get('/variants', variants.list);
@@ -48,11 +49,11 @@ router.delete('/variants/:id', validate({ params: idParam }), variants.remove);
 router.patch('/variants/:id/stock', validate({ params: idParam, body: v.stockSchema }), variants.setStock);
 router.get('/stock-movements', validate({ query: v.movementsQuery }), variants.movements);
 
-/* Categories & bundles (DELETE only deactivates) */
+/* Categories & bundles (bundle DELETE only deactivates; category DELETE is permanent) */
 router.get('/categories', categories.list);
 router.post('/categories', validate({ body: v.createCategorySchema }), categories.create);
 router.patch('/categories/:id', validate({ params: slugParam, body: v.updateCategorySchema }), categories.update);
-router.delete('/categories/:id', validate({ params: slugParam }), categories.remove);
+router.delete('/categories/:id', validate({ params: slugParam }), categories.remove); // permanent; refused while it has products
 
 router.get('/bundles', bundles.list);
 router.post('/bundles', validate({ body: v.createBundleSchema }), bundles.create);

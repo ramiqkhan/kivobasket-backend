@@ -10,7 +10,7 @@ const categories = {
   list: async (_req, res) => ok(res, await categoryService.list()),
   create: async (req, res) => ok(res, await categoryService.create(req.body), 201),
   update: async (req, res) => ok(res, await categoryService.update(req.params.id, req.body)),
-  remove: async (req, res) => ok(res, await categoryService.deactivate(req.params.id)),
+  remove: async (req, res) => ok(res, await categoryService.remove(req.params.id)),
 };
 
 const products = {
@@ -18,7 +18,7 @@ const products = {
   get: async (req, res) => ok(res, await productService.get(req.params.id)),
   create: async (req, res) => ok(res, await productService.create(req.body), 201),
   update: async (req, res) => ok(res, await productService.update(req.params.id, req.body)),
-  remove: async (req, res) => ok(res, await productService.deactivate(req.params.id)),
+  remove: async (req, res) => ok(res, await productService.remove(req.params.id)),
   addVariant: async (req, res) => ok(res, await productService.createVariant(req.params.id, req.body, req.admin), 201),
 };
 
