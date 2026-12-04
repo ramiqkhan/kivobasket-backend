@@ -4,6 +4,7 @@ module.exports = {
   Category: require('./Category'),
   City: require('./City'),
   ContactMessage: require('./ContactMessage'),
+  Counter: require('./Counter'),
   DeliveryArea: require('./DeliveryArea'),
   Order: require('./Order'),
   Payment: require('./Payment'),

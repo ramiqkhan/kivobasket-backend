@@ -73,6 +73,8 @@ const orderSchema = new Schema(
       default: [],
     },
     stockRestored: { type: Boolean, default: false },
+    // Sent by the storefront so a double-click or network retry can't create the order twice
+    idempotencyKey: { type: String, default: undefined },
   },
   { timestamps: true }
 );
@@ -81,6 +83,7 @@ orderSchema.index({ createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ phone: 1, createdAt: -1 });
 orderSchema.index({ 'address.area': 1 });
+orderSchema.index({ idempotencyKey: 1 }, { unique: true, sparse: true });
 orderSchema.plugin(toJSONPlugin);
 
 module.exports = model('Order', orderSchema);

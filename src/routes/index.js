@@ -8,5 +8,6 @@ router.get('/health', (_req, res) => {
 });
 
 router.use('/admin', require('./admin'));
+router.use('/', require('./public/storefront.routes')); // storefront: catalog, promo, orders, tracking, contact
 
 module.exports = router;

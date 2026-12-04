@@ -1,7 +1,7 @@
 # Kivo Basket API
 
 Express 5 + MongoDB (Mongoose) + Cloudinary backend for the Kivo Basket admin dashboard (`dashboard/m`).
-Every route except `/api/health` and `/api/admin/login` requires the admin login.
+The storefront (`frontend/Kivo-Basket-`) uses the public routes below; every `/api/admin` route except login requires the admin login.
 
 ## Setup
 
@@ -16,7 +16,7 @@ npm run dev               # http://localhost:5000/api/health
 - `npm run admin:reset-password` sets the admin password from `SEED_ADMIN_PASSWORD` (use it if you change or forget it).
 
 Dashboard: set `VITE_API_URL=http://localhost:5000` in `dashboard/m/.env`, then `npm run dev` there.
-The backend's `CORS_ORIGINS` must include the dashboard's address (default `http://localhost:5173`).
+The backend's `CORS_ORIGINS` must include the dashboard and storefront addresses (defaults `http://localhost:5173`, `http://localhost:5174`). The storefront reads `VITE_API_URL` from `frontend/Kivo-Basket-/.env`.
 
 ## Structure
 
@@ -39,7 +39,19 @@ src/
 Responses are plain JSON (no envelope), in the shapes the dashboard reads.
 Errors are `{ message, code, details? }` with a 4xx/5xx status. Money is whole rupees.
 
-## Endpoints (all under `/api/admin`)
+## Public endpoints (storefront, no login)
+
+| Method | Path | Does |
+|---|---|---|
+| GET | `/api/catalog` | Live categories, products with variants, bundles, delivery areas and settings, in the storefront's own shape |
+| POST | `/api/promo/validate` | `{ code, subtotal }` → valid + discount, or the reason it isn't |
+| POST | `/api/orders` | Checkout. Re-prices from the database, reserves stock, returns the real `KVO-` number and totals. Send `idempotencyKey` to make retries safe |
+| GET | `/api/orders/:orderNumber?phone=` | Tracking; the phone must match |
+| POST | `/api/contact-messages` | Contact form → dashboard Messages |
+
+Orders, contact messages and tracking are rate limited per device.
+
+## Admin endpoints (all under `/api/admin`)
 
 | Area | Routes |
 |---|---|

@@ -29,6 +29,8 @@ const PAYMENT_STATUS = Object.freeze({
 
 const DELIVERY_SLOTS = ['express', 'evening'];
 
+const RIDER_INSTRUCTIONS = ['Call on arrival', 'Ring doorbell', 'Leave with guard / gate', 'Do not ring bell (WhatsApp only)'];
+
 const CONTACT_TOPICS = [
   'Order & Delivery Support',
   'Missing / Damaged Item Replacement',
@@ -45,6 +47,7 @@ module.exports = {
   PAYMENT_METHODS,
   PAYMENT_STATUS,
   DELIVERY_SLOTS,
+  RIDER_INSTRUCTIONS,
   CONTACT_TOPICS,
   PROMO_TYPES,
 };
